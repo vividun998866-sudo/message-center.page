@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多端设计稿说明</title>
+<meta name="claude:search" content="消息中心交互设计说明页。左侧是可操作的手机原型，可查看入口、消息列表、左滑标记与删除、消息详情、空数据和加载状态；右侧是可独立滚动的交互说明，编号与左图对应，滚动时左侧界面同步切换。也可称为交互标注页、设计交付页、design handoff。">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#16191c);--ink:light-dark(#111417,#eceff1);--sub:light-dark(#545c64,#a3adb5);
+  --stage:light-dark(#d5dbe0,#24292e);--line:light-dark(#c9d0d6,#3a4147);--red:#d9200f;
+  --left:4fr;--right:6fr; /* 左右比例，在这里调整 */
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.7 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+:focus-visible{outline:3px solid #2684ff;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ========== 上：Tab 页签 ========== -->
+<style>
+.tabs{flex:none;display:flex;overflow-x:auto;padding:0 16px;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;min-height:52px;padding:0 20px;border:0;border-bottom:3px solid transparent;background:none;color:var(--sub);font:inherit;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--red)}
+</style>
+<div class="tabs" role="tablist" aria-label="页签">
+  <button role="tab" id="t-web" aria-controls="p-web" aria-selected="true">前端交互</button>
+</div>
+
+<!-- 图标：Font Awesome Free 6.5.2（CC BY 4.0） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-refresh" viewBox="0 0 512 512"><path d="M105.1 202.6c7.7-21.8 20.2-42.3 37.8-59.8c62.5-62.5 163.8-62.5 226.3 0L386.3 160H352c-17.7 0-32 14.3-32 32s14.3 32 32 32H463.5c0 0 0 0 0 0h.4c17.7 0 32-14.3 32-32V80c0-17.7-14.3-32-32-32s-32 14.3-32 32v35.2L414.4 97.6c-87.5-87.5-229.3-87.5-316.8 0C73.2 122 55.6 150.7 44.8 181.4c-5.9 16.7 2.9 34.9 19.5 40.8s34.9-2.9 40.8-19.5zM39 289.3c-5 1.5-9.8 4.2-13.7 8.2c-4 4-6.7 8.8-8.1 14c-.3 1.2-.6 2.5-.8 3.8c-.3 1.7-.4 3.4-.4 5.1V432c0 17.7 14.3 32 32 32s32-14.3 32-32V396.9l17.6 17.5 0 0c87.5 87.4 229.3 87.4 316.7 0c24.4-24.4 42.1-53.1 52.9-83.7c5.9-16.7-2.9-34.9-19.5-40.8s-34.9 2.9-40.8 19.5c-7.7 21.8-20.2 42.3-37.8 59.8c-62.5 62.5-163.8 62.5-226.3 0l-.1-.1L125.6 352H160c17.7 0 32-14.3 32-32s-14.3-32-32-32H48.4c-1.6 0-3.2 .1-4.8 .3s-3.1 .5-4.6 1z"/></symbol>
+<symbol id="i-coins" viewBox="0 0 448 512"><path d="M448 80v48c0 44.2-100.3 80-224 80S0 172.2 0 128V80C0 35.8 100.3 0 224 0S448 35.8 448 80zM393.2 214.7c20.8-7.4 39.9-16.9 54.8-28.6V288c0 44.2-100.3 80-224 80S0 332.2 0 288V186.1c14.9 11.8 34 21.2 54.8 28.6C99.7 230.7 159.5 240 224 240s124.3-9.3 169.2-25.3zM0 346.1c14.9 11.8 34 21.2 54.8 28.6C99.7 390.7 159.5 400 224 400s124.3-9.3 169.2-25.3c20.8-7.4 39.9-16.9 54.8-28.6V432c0 44.2-100.3 80-224 80S0 476.2 0 432V346.1z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 512 512"><path d="M64 112c-8.8 0-16 7.2-16 16v22.1L220.5 291.7c20.7 17 50.4 17 71.1 0L464 150.1V128c0-8.8-7.2-16-16-16H64zM48 212.2V384c0 8.8 7.2 16 16 16H448c8.8 0 16-7.2 16-16V212.2L322 328.8c-38.4 31.5-93.7 31.5-132 0L48 212.2zM0 128C0 92.7 28.7 64 64 64H448c35.3 0 64 28.7 64 64V384c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V128z"/></symbol>
+<symbol id="i-search" viewBox="0 0 512 512"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></symbol>
+<symbol id="i-home" viewBox="0 0 576 512"><path d="M575.8 255.5c0 18-15 32.1-32 32.1h-32l.7 160.2c0 2.7-.2 5.4-.5 8.1V472c0 22.1-17.9 40-40 40H456c-1.1 0-2.2 0-3.3-.1c-1.4 .1-2.8 .1-4.2 .1H416 392c-22.1 0-40-17.9-40-40V448 384c0-17.7-14.3-32-32-32H256c-17.7 0-32 14.3-32 32v64 24c0 22.1-17.9 40-40 40H160 128.1c-1.5 0-3-.1-4.5-.2c-1.2 .1-2.4 .2-3.6 .2H104c-22.1 0-40-17.9-40-40V360c0-.9 0-1.9 .1-2.8V287.6H32c-18 0-32-14-32-32.1c0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7L564.8 231.5c8 7 12 15 11 24z"/></symbol>
+<symbol id="i-gift" viewBox="0 0 512 512"><path d="M190.5 68.8L225.3 128H224 152c-22.1 0-40-17.9-40-40s17.9-40 40-40h2.2c14.9 0 28.8 7.9 36.3 20.8zM64 88c0 14.4 3.5 28 9.6 40H32c-17.7 0-32 14.3-32 32v64c0 17.7 14.3 32 32 32H480c17.7 0 32-14.3 32-32V160c0-17.7-14.3-32-32-32H438.4c6.1-12 9.6-25.6 9.6-40c0-48.6-39.4-88-88-88h-2.2c-31.9 0-61.5 16.9-77.7 44.4L256 85.5l-24.1-41C215.7 16.9 186.1 0 154.2 0H152C103.4 0 64 39.4 64 88zm336 0c0 22.1-17.9 40-40 40H288h-1.3l34.8-59.2C329.1 55.9 342.9 48 357.8 48H360c22.1 0 40 17.9 40 40zM32 288V464c0 26.5 21.5 48 48 48H224V288H32zM288 512H432c26.5 0 48-21.5 48-48V288H288V512z"/></symbol>
+<symbol id="i-gem" viewBox="0 0 512 512"><path d="M168.5 72L256 165l87.5-93h-175zM383.9 99.1L311.5 176h129L383.9 99.1zm50 124.9H256 78.1L256 420.3 433.9 224zM71.5 176h129L128.1 99.1 71.5 176zm434.3 40.1l-232 256c-4.5 5-11 7.9-17.8 7.9s-13.2-2.9-17.8-7.9l-232-256c-7.7-8.5-8.3-21.2-1.5-30.4l112-152c4.5-6.1 11.7-9.8 19.3-9.8H376c7.6 0 14.8 3.6 19.3 9.8l112 152c6.8 9.2 6.1 21.9-1.5 30.4z"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 576 512"><path d="M400 0H176c-26.5 0-48.1 21.8-47.1 48.2c.2 5.3 .4 10.6 .7 15.8H24C10.7 64 0 74.7 0 88c0 92.6 33.5 157 78.5 200.7c44.3 43.1 98.3 64.8 138.1 75.8c23.4 6.5 39.4 26 39.4 45.6c0 20.9-17 37.9-37.9 37.9H192c-17.7 0-32 14.3-32 32s14.3 32 32 32H384c17.7 0 32-14.3 32-32s-14.3-32-32-32H357.9C337 448 320 431 320 410.1c0-19.6 15.9-39.2 39.4-45.6c39.9-11 93.9-32.7 138.2-75.8C542.5 245 576 180.6 576 88c0-13.3-10.7-24-24-24H446.4c.3-5.2 .5-10.4 .7-15.8C448.1 21.8 426.5 0 400 0zM48.9 112h84.4c9.1 90.1 29.2 150.3 51.9 190.6c-24.9-11-50.8-26.5-73.2-48.3c-32-31.1-58-76-63-142.3zM464.1 254.3c-22.4 21.8-48.3 37.3-73.2 48.3c22.7-40.3 42.8-100.5 51.9-190.6h84.4c-5.1 66.3-31.1 111.2-63 142.3z"/></symbol>
+<symbol id="i-user" viewBox="0 0 448 512"><path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512H418.3c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304H178.3z"/></symbol>
+<symbol id="i-back" viewBox="0 0 320 512"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 448 512"><path d="M170.5 51.6L151.5 80h145l-19-28.4c-1.5-2.2-4-3.6-6.7-3.6H177.1c-2.7 0-5.2 1.3-6.7 3.6zm147-26.6L354.2 80H368h48 8c13.3 0 24 10.7 24 24s-10.7 24-24 24h-8V432c0 44.2-35.8 80-80 80H112c-44.2 0-80-35.8-80-80V128H24c-13.3 0-24-10.7-24-24S10.7 80 24 80h8H80 93.8l36.7-55.1C140.9 9.4 158.4 0 177.1 0h93.7c18.7 0 36.2 9.4 46.6 24.9zM80 128V432c0 17.7 14.3 32 32 32H336c17.7 0 32-14.3 32-32V128H80zm80 64V400c0 8.8-7.2 16-16 16s-16-7.2-16-16V192c0-8.8 7.2-16 16-16s16 7.2 16 16zm80 0V400c0 8.8-7.2 16-16 16s-16-7.2-16-16V192c0-8.8 7.2-16 16-16s16 7.2 16 16zm80 0V400c0 8.8-7.2 16-16 16s-16-7.2-16-16V192c0-8.8 7.2-16 16-16s16 7.2 16 16z"/></symbol>
+<symbol id="i-bank" viewBox="0 0 512 512"><path d="M243.4 2.6l-224 96c-14 6-21.8 21-18.7 35.8S16.8 160 32 160v8c0 13.3 10.7 24 24 24H456c13.3 0 24-10.7 24-24v-8c15.2 0 28.3-10.7 31.3-25.6s-4.8-29.9-18.7-35.8l-224-96c-8-3.4-17.2-3.4-25.2 0zM128 224H64V420.3c-.6 .3-1.2 .7-1.8 1.1l-48 32c-11.7 7.8-17 22.4-12.9 35.9S17.9 512 32 512H480c14.1 0 26.5-9.2 30.6-22.7s-1.1-28.1-12.9-35.9l-48-32c-.6-.4-1.2-.7-1.8-1.1V224H384V416H344V224H280V416H232V224H168V416H128V224zM256 64a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 512 512"><path d="M495.9 166.6c3.2 8.7 .5 18.4-6.4 24.6l-43.3 39.4c1.1 8.3 1.7 16.8 1.7 25.4s-.6 17.1-1.7 25.4l43.3 39.4c6.9 6.2 9.6 15.9 6.4 24.6c-4.4 11.9-9.7 23.3-15.8 34.3l-4.7 8.1c-6.6 11-14 21.4-22.1 31.2c-5.9 7.2-15.7 9.6-24.5 6.8l-55.7-17.7c-13.4 10.3-28.2 18.9-44 25.4l-12.5 57.1c-2 9.1-9 16.3-18.2 17.8c-13.8 2.3-28 3.5-42.5 3.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1 425.9c-8.8 2.8-18.6 .3-24.5-6.8c-8.1-9.8-15.5-20.2-22.1-31.2l-4.7-8.1c-6.1-11-11.4-22.4-15.8-34.3c-3.2-8.7-.5-18.4 6.4-24.6l43.3-39.4C64.6 273.1 64 264.6 64 256s.6-17.1 1.7-25.4L22.4 191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9 9.7-23.3 15.8-34.3l4.7-8.1c6.6-11 14-21.4 22.1-31.2c5.9-7.2 15.7-9.6 24.5-6.8l55.7 17.7c13.4-10.3 28.2-18.9 44-25.4l12.5-57.1c2-9.1 9-16.3 18.2-17.8C227.3 1.2 241.5 0 256 0s28.7 1.2 42.5 3.5c9.2 1.5 16.2 8.7 18.2 17.8l12.5 57.1c15.8 6.5 30.6 15.1 44 25.4l55.7-17.7c8.8-2.8 18.6-.3 24.5 6.8c8.1 9.8 15.5 20.2 22.1 31.2l4.7 8.1c6.1 11 11.4 22.4 15.8 34.3zM256 336a80 80 0 1 0 0-160 80 80 0 1 0 0 160z"/></symbol>
+<symbol id="i-read" viewBox="0 0 512 512"><path d="M123.6 391.3c12.9-9.4 29.6-11.8 44.6-6.4c26.5 9.6 56.2 15.1 87.8 15.1c124.7 0 208-80.5 208-160s-83.3-160-208-160S48 160.5 48 240c0 32 12.4 62.8 35.7 89.2c8.6 9.7 12.8 22.5 11.8 35.5c-1.4 18.1-5.7 34.7-11.3 49.4c17-7.9 31.1-16.7 39.4-22.7zM21.2 431.9c1.8-2.7 3.5-5.4 5.1-8.1c10-16.6 19.5-38.4 21.4-62.9C17.7 326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208s-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6c-15.1 6.6-32.3 12.6-50.1 16.1c-.8 .2-1.6 .3-2.4 .5c-4.4 .8-8.7 1.5-13.2 1.9c-.2 0-.5 .1-.7 .1c-5.1 .5-10.2 .8-15.3 .8c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4c4.1-4.2 7.8-8.7 11.3-13.5c1.7-2.3 3.3-4.6 4.8-6.9c.1-.2 .2-.3 .3-.5z"/><path d="M160 238l68 66 130-136" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- ========== 下：内容区（左 4 右 6） ========== -->
+<style>
+.panel{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,var(--left)) minmax(0,var(--right));grid-template-rows:minmax(0,1fr)}
+.i{width:1em;height:1em;fill:currentColor;flex:none;display:block}
+/* 左：演示效果。手机按 375 × 812 书写，脚本自动缩放到可见区域 */
+.stage{display:flex;flex-direction:column;overflow:hidden;background:var(--stage)}
+.views{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.views button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);font:14px/1 inherit;font-family:inherit;cursor:pointer}
+.views button[aria-pressed=true]{background:#333;border-color:#333;color:#fff}
+.fit{flex:1;min-height:0;position:relative}
+.frame{position:absolute;left:calc(50% - 26px);top:50%;width:375px;height:812px;transform:translate(-50%,-50%) scale(var(--s,.6))}
+/* 编号标记：top 用百分比定位，data-on 为所在界面 */
+.pin{position:absolute;left:100%;display:flex;align-items:center;width:58px;height:26px;margin:-13px 0 0 -6px;padding:0;border:0;background:none;transform-origin:0 50%;transform:scale(calc(1/var(--s,.6)));cursor:pointer}
+.pin::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.pin::after{content:"";order:1;flex:1;height:2px;background:var(--ink)}
+.pin span,.no{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#333;color:#fff;font:700 13px/1 system-ui,sans-serif;flex:none}
+.pin span{order:2}
+
+/* 手机界面，始终为浅色 */
+.phone,.fig{color-scheme:light;color:#333;font-family:Arial,Helvetica,"PingFang SC","Microsoft YaHei",sans-serif}
+.phone{position:relative;height:100%;overflow:hidden;border-radius:20px;background:#f1f1f1;box-shadow:0 0 0 calc(1px/var(--s,.6)) #8b959d;font-size:15px;line-height:1.35;user-select:none;-webkit-user-select:none}
+.phone button{border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;background:#f1f1f1;visibility:hidden}
+.scr.show{visibility:visible}
+.dot{position:absolute;width:10px;height:10px;border-radius:50%;background:#e60012}
+.dot.in{position:static;display:inline-block;margin:0 3px}
+/* 首页 */
+.hero{flex:none;height:205px;padding:10px;background:#555;text-align:center}
+.top{display:flex;align-items:center;gap:10px;height:52px;padding:0 9px 0 7px;border-radius:9px;background:#fff;text-align:left;font-size:13px}
+.ava{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#aaa;border:1px solid #666;font-size:12px}
+.top p{margin:0;display:flex;align-items:center;gap:5px;flex:1}.top p .i{font-size:11px}
+.top .dep{height:34px;padding:0 22px;border-radius:17px;background:#555;color:#fff;font-weight:600}
+.top .ic{position:relative;display:grid;place-items:center;width:28px;height:28px;border:1px solid #999;border-radius:50%;color:#555}
+.ic::before{content:"";position:absolute;inset:-8px -4px}.ic .dot{top:-4px;right:-3px}
+#mail{box-shadow:0 0 0 3px #1b9ad555}
+.hero b{display:block;margin-top:44px;font-size:21px;color:#333}
+.home{flex:1;overflow:hidden;padding:10px 9px}
+.home h4{margin:0 0 9px;font-size:16px}.home h4 span{color:#999}
+.g{display:grid;gap:7px;margin-bottom:7px}.g i{background:#aaa;border-radius:8px}
+.cats{display:flex;gap:6px;overflow:hidden;margin:3px 0 14px}.cats span{flex:none;padding:9px 16px;border-radius:20px;background:#999;color:#fff;font-size:14px}.cats span:first-child{background:#777}
+.bar{flex:none;display:flex;justify-content:space-around;padding:8px 0;background:#808080;color:#111;font-size:13px}
+.bar span{display:grid;justify-items:center;gap:3px}.bar .i{font-size:20px}.bar span:first-child{color:#fff}
+/* 消息中心 */
+.nav{flex:none;display:grid;grid-template-columns:52px 1fr 52px;align-items:center;height:52px;border-bottom:1px solid #d3d3d3;text-align:center;font-size:19px}
+.nav button{display:grid;place-items:center;height:52px;color:#666}.nav .i{font-size:22px}.nav #all .i{font-size:29px}
+.nav #all[aria-disabled=true]{color:#ccc;cursor:default}
+.types{flex:none;display:flex;margin:0 18px;border-bottom:1px solid #999}
+.types button{position:relative;flex:1 1 auto;height:46px;padding:0 6px;font-size:16px;color:#555;border-bottom:3px solid transparent;margin-bottom:-1px}
+.types button[aria-pressed=true]{color:#0a7cba;border-color:#0a7cba}.types .dot{top:8px;right:0}
+.types button:first-child{flex:0 0 66px}.types button:first-child .dot{right:6px}
+.list{flex:1;overflow-y:auto;margin:0;padding:17px 18px;list-style:none;overscroll-behavior:contain}
+.card{position:relative;height:65px;margin-bottom:11px;transition:opacity .3s,height .25s .3s,margin .25s .3s}
+.card>.dot{top:-4px;right:8px;z-index:2}
+.card.gone{opacity:0;height:0;margin:0}
+.clip{position:relative;height:100%;overflow:hidden;border-radius:7px;background:#d5d5d5}
+.front{position:absolute;inset:0;z-index:1;display:flex;align-items:center;gap:10px;padding:0 12px;background:#fff;touch-action:pan-y;transition:transform .22s;cursor:pointer}
+.front div{flex:1}.front b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.front small{display:block;margin-top:5px;font-size:11px;color:#aaa}
+.open .front{transform:translateX(-134px)}
+.acts{position:absolute;inset:0 0 0 auto;width:134px;display:flex;visibility:hidden;font-size:24px;color:#444}
+.open .acts,.drag .acts{visibility:visible}
+.acts button{flex:1;display:grid;place-items:center}.acts button:first-child{background:#ececec}.acts button:last-child{background:#d5d5d5}
+.ask .acts button:first-child{display:none}
+.tp{display:grid;place-items:center;width:39px;height:39px;border-radius:8px;font-size:22px;flex:none}
+.tp.Promotions{background:#fdf0d8;color:#cf8420}.tp.Personal{background:#e6f9ed;color:#4dba74}.tp.System{background:#ece6fb;color:#7a5cc9}
+.end{display:flex;align-items:center;gap:18px;margin:20px 0;color:#aaa;font-size:14px}.end::before,.end::after{content:"";flex:1;height:1px;background:#ccc}
+.none{flex:1;padding-top:138px;text-align:center}.none img{width:142px;mix-blend-mode:multiply}
+.none b{display:block;margin:16px 0 10px;font-size:17px;font-weight:600}.none p{margin:0;font-size:14px;line-height:1.55;color:#888}
+.toast{position:absolute;left:50%;top:50%;z-index:9;transform:translate(-50%,-50%);width:max-content;padding:26px 30px;border-radius:16px;background:#333;color:#fff;font-size:18px;opacity:0;visibility:hidden;}
+.toast.fade{transition:opacity .4s,visibility .4s}
+.toast.show{opacity:1;visibility:visible}
+/* 二次确认弹窗 */
+.mask{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:#0008}
+.dlg{width:295px;max-width:100%;overflow:hidden;border-radius:14px;background:#fff;color:#333;text-align:center;font-size:15px;line-height:1.45}
+.dlg b{display:block;padding:22px 20px 8px;font-size:18px;font-weight:600}.dlg p{margin:0;padding:0 24px 22px;color:#666}
+.dlg div{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #ddd}
+.dlg div>*{display:grid;place-items:center;height:50px;font-size:17px}.dlg div>:last-child{border-left:1px solid #ddd;color:#e60012;font-weight:600}
+.fig .dlg{border:1px solid #777}
+/* 消息详情 */
+.msg{margin:15px 18px;padding:9px 12px 60px;border-radius:7px;background:#fff}
+.msg h3{margin:0;padding-bottom:9px;border-bottom:1px solid #ccc;font-size:17px;line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+.msg time{display:block;margin:13px 0 9px;font-size:14px;color:#999}.msg p{margin:0;font-size:17px;line-height:1.45;color:#666}
+.msg em,.fig em{font-style:normal;font-weight:600;color:#3c8500}
+/* 加载 */
+.load{flex:1;display:grid;place-content:center;justify-items:center;gap:26px;font-size:17px}
+.spin{position:relative;display:grid;place-items:center;width:92px;height:92px;border:2px solid #cfc6f7;border-radius:50%}
+.spin::before{content:"";position:absolute;inset:-3px;border:4px solid transparent;border-top-color:#6d57e8;border-radius:50%;animation:sp 1s linear infinite}
+.spin span{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:#6d57e8;color:#fff;font-size:34px}
+@keyframes sp{to{transform:rotate(1turn)}}
+
+/* 右：设计说明，独立滚动 */
+.doc{--r:light-dark(#d0021b,#ff8078);--b:light-dark(#0a6fa8,#6cc0ee);position:relative;overflow-y:auto;overscroll-behavior:contain;padding:28px clamp(16px,3vw,44px) 0;border-left:1px solid var(--line)}
+.doc::after{content:"";display:block;height:calc(100% - 480px)} /* 底部留白，让最后一条说明也能滚到顶部 */
+.doc h1{margin:0 0 4px;font-size:26px;line-height:1.3}
+.doc .meta{margin:0 0 20px;color:var(--sub);font-size:14px}
+.doc section{max-width:46em;padding:20px 0;border-top:1px solid var(--line)}
+.doc h2{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:19px;line-height:1.4}
+.doc ol{margin:0 0 0 11px;padding:0 0 0 38px;border-left:3px solid var(--line);list-style:lower-alpha}
+.doc li{margin-bottom:8px;padding-left:2px}.doc li:last-child{margin:0}.doc ul{margin:4px 0 0;padding-left:1.2em;list-style:disc}.doc ul li{margin:0}
+.doc .r{margin:6px 0;color:var(--r)}.doc .b{color:var(--b)}
+.doc li>.i{display:inline-block;vertical-align:-.3em;font-size:22px;margin:0 2px}
+.fig{margin:10px 0 14px;font-size:14px;line-height:1.35}
+.fig .t{display:inline-block;padding:20px 26px;border-radius:14px;background:#333;color:#fff;font-size:17px}
+.kinds{display:flex;flex-wrap:wrap;gap:12px 28px;color:var(--ink)}.kinds div{display:grid;justify-items:center;gap:6px}
+.sw{position:relative;width:min(100%,284px)}.sw .dot{top:-5px;right:8px}
+.sw>div{display:flex;height:66px;overflow:hidden;border:1px solid #777;border-radius:7px;background:#fff}
+.sw p{flex:1;margin:0;padding:6px 0 0 1px;font-size:12.5px;letter-spacing:-.1px;white-space:nowrap;overflow:hidden}.sw b{font-weight:600}.sw small{display:block;margin:2px 0 4px;font-size:11px;color:#999}
+.sw i{display:grid;place-items:center;width:57px;background:#ececec;font-size:23px;color:#444}.sw i:last-child{background:#d5d5d5}.sw i.w{width:117px}
+.lab{display:flex;justify-content:flex-end;width:min(100%,284px);color:var(--b);text-align:center;font-size:13px}.lab span{width:57px;white-space:nowrap}.lab span::before{content:"↓";display:block;color:var(--ink)}
+.fig .load{max-width:310px;height:290px;border:1px solid #777;background:#fff}
+/* 窄屏：改为上下排列 */
+@media(max-width:600px){
+  .panel{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+  .doc{border-left:0;border-top:1px solid var(--line)}
+}
+</style>
+
+<!-- 前端交互 -->
+<main class="panel" id="p-web" role="tabpanel" aria-labelledby="t-web">
+  <div class="stage" aria-label="演示效果">
+    <div class="views" aria-label="切换界面">
+      <button data-v="home">消息入口</button><button data-v="center">消息中心</button><button data-v="detail">消息详情</button><button data-v="empty">空数据</button><button data-v="load">加载</button><button id="reset">重置演示</button>
+    </div>
+    <div class="fit"><div class="frame">
+      <div class="phone">
+        <!-- 1. 顶部导航-消息中心入口 -->
+        <div class="scr" data-s="home">
+          <div class="hero">
+            <div class="top"><span class="ava">头像</span><div style="flex:1"><p>₱ 4,500.00 <svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></p><p><svg class="i" aria-hidden="true"><use href="#i-coins"/></svg> 500 <svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></p></div><span class="dep" style="display:grid;place-items:center">Deposit</span><button class="ic" id="mail" aria-label="打开消息中心"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg><span class="dot"></span></button><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span></div>
+            <b>Banner 图</b>
+          </div>
+          <div class="home">
+            <h4>Game Gallery</h4>
+            <div class="g" style="grid-template-columns:repeat(5,1fr);grid-auto-rows:66px"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="cats"><span>Popular</span><span>OKWin</span><span>Slot</span><span>Perya</span><span>Casino</span></div>
+            <h4>HOT <span>UPTO6% REBATE</span></h4>
+            <div class="g" style="grid-template-columns:1fr 1fr;grid-auto-rows:139px"><i></i><i></i></div>
+            <div class="g" style="grid-template-columns:repeat(3,1fr);grid-auto-rows:112px"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="bar"><span><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>Home</span><span><svg class="i" aria-hidden="true"><use href="#i-gift"/></svg>Rewards</span><span><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg>Points Mall</span><span><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg>Tourney</span><span><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>My</span></div>
+        </div>
+        <!-- 2. 消息中心 / 5. 空数据状态 -->
+        <div class="scr" data-s="center">
+          <div class="nav"><button id="toHome" aria-label="返回"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><span>Message Center</span><button id="all" aria-label="全部标记已读"><svg class="i" aria-hidden="true"><use href="#i-read"/></svg></button></div>
+          <div class="types" id="types"></div>
+          <ul class="list" id="list"></ul>
+          <div class="none" id="none" hidden><img src="data:image/png;base64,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" alt=""><b>No Messages Yet</b><p>Your tasks, rewards, and notifications<br>will appear here.</p></div>
+        </div>
+        <!-- 3. 消息详情 -->
+        <div class="scr" data-s="detail">
+          <div class="nav"><button id="toList" aria-label="返回消息中心"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><span>Message Details</span><button id="del" aria-label="删除消息"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button></div>
+          <div class="msg" id="msg"></div>
+        </div>
+        <!-- 页面加载 -->
+        <div class="scr" data-s="load"><div class="nav"><span></span><span>Message Center</span></div><div class="load"><div class="spin"><span><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></span></div>Loading...</div></div>
+        <!-- 删除消息的二次确认弹窗 -->
+        <div class="mask" id="ask" hidden><div class="dlg" role="alertdialog" aria-label="Delete Message"><b>Delete Message</b><p>Are you sure you want to delete this message?</p><div><button id="no">Cancel</button><button id="yes">Confirm</button></div></div></div>
+        <div class="toast" id="toast" role="status">Successfully marked all as read</div>
+      </div>
+      <button class="pin" style="top:3.2%" data-to="1" data-on="center"><span>1</span></button>
+      <button class="pin" style="top:9.4%" data-to="2" data-on="center"><span>2</span></button>
+      <button class="pin" style="top:35.5%" data-to="3" data-on="center"><span>3</span></button>
+      <button class="pin" style="top:3.2%" data-to="4" data-on="detail"><span>4</span></button>
+      <button class="pin" style="top:10.8%" data-to="5" data-on="detail"><span>5</span></button>
+      <button class="pin" style="top:15.4%" data-to="6" data-on="detail"><span>6</span></button>
+      <button class="pin" style="top:20%" data-to="7" data-on="detail"><span>7</span></button>
+      <button class="pin" style="top:36%" data-to="8" data-on="empty"><span>8</span></button>
+    </div></div>
+  </div>
+
+  <!-- data-v：滚动到该条说明时，左侧显示的界面 -->
+  <article class="doc" tabindex="0" aria-label="交互设计说明">
+    <h1>消息中心（Message Center）· 交互设计</h1>
+    <p class="meta">设计师 SanSan</p>
+    <section data-n="1" data-v="center"><h2><span class="no">1</span>顶部导航栏</h2><ol>
+      <li>导航栏右侧图标 <svg class="i" aria-hidden="true"><use href="#i-read"/></svg>「全部标记已读」，点击该按钮，红点消失并 Toast 提示
+        <div class="fig"><span class="t">Successfully marked all as read</span></div>
+        <p class="r">Toast 提示在页面居中位置显示，停留 3s 后渐隐消失</p></li></ol></section>
+    <section data-n="2" data-v="center"><h2><span class="no">2</span>消息类型页签</h2><ol>
+      <li>消息类型的页签有 4 个，默认选中的第一个页签「All」；</li>
+      <li>「All」页签下集合了其他 3 种类型的消息，包含有「Promotions」「Personal」「System」；</li>
+      <li>有未读消息：显示红点<span class="dot in"></span>；所有消息已读：红点消失；收到新消息：重新显示红点<span class="dot in"></span>；</li>
+      <li>「Promotions」消息类型包含：<span class="b">【新活动上线】，【活动奖励提醒】，【奖励到账通知】，【活动即将结束提醒】；</span></li>
+      <li>「Personal」消息类型包含：<span class="b">【充值成功/充值失败】，【提现成功/提现失败】，【VIP等级变化通知】，【账户安全提醒】，【账户设置变更提醒】</span></li>
+      <li>「System」消息类型包含：<span class="b">【系统维护/更新通知】，【平台公告】；</span></li>
+      <li>消息中心的内容只保留最近 15 天数据。</li></ol></section>
+    <section data-n="3" data-v="center"><h2><span class="no">3</span>消息卡片</h2><ol>
+      <li>消息卡片会区分为 3 种类型：促销活动，个人账户，系统通知；3 种类型需要 3 种图标从视觉上有明显的区分；
+        <div class="fig kinds"><div><span class="tp Promotions"><svg class="i" aria-hidden="true"><use href="#i-gift"/></svg></span>「Promotions」</div><div><span class="tp Personal"><svg class="i" aria-hidden="true"><use href="#i-bank"/></svg></span>「Personal」</div><div><span class="tp System"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></span>「System」</div></div></li>
+      <li>新消息未读则在卡片的右上角显示红点<span class="dot in"></span>，点击卡片进入「消息详情页」提示红点消失；</li>
+      <li>消息卡片的标记已读与删除如下图所示；
+        <p class="r">左滑卡片，显示「标记和删除」的功能菜单；向右滑动卡片或者点击选中卡片以外的空白处，「标记和删除」的功能菜单向右收起隐藏。</p>
+        <div class="fig"><div class="sw"><div><p><b>kly Card Reward Received</b><small>-12-23 10:08:20</small><em>0 Bonus</em></p><i><svg class="i" aria-hidden="true"><use href="#i-read"/></svg></i><i><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></i></div><span class="dot"></span></div><div class="lab"><span>标记已读</span><span>删除消息</span></div></div></li>
+      <li>「标记已读」按钮：点击该按钮，选中的消息为已读状态，红点消失，卡片右滑复原；</li>
+      <li>「删除消息」按钮：点击该按钮，显示二次确认删除的按钮，再次点击删除，卡片渐隐消失，下面的卡片上移补位；
+        <div class="fig"><div class="sw"><div><p><b>kly Card Reward Received</b><small>-12-23 10:08:20</small><em>0 Bonus</em></p><i class="w"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></i></div><span class="dot"></span></div></div></li>
+      <li>点击卡片，跳转至消息详情页「Message Details」；</li>
+      <li>消息排序规则：时间倒序 + 未读状态突出（红点提醒），最新消息优先，同一时间的消息按消息创建时间排序。</li></ol></section>
+    <section data-n="4" data-v="detail"><h2><span class="no">4</span>消息详情（Message Details）</h2><ol>
+      <li>点击消息卡片，跳转页面「Message Details」；</li>
+      <li>点击「返回按钮」，返回至上一页「Message Center」：<ul><li>保留之前选择的分类；</li><li>保留原来的滚动位置；</li><li>保留消息列表的排序；</li><li>已读状态即时更新。</li></ul></li>
+      <li>导航栏右侧图标 <svg class="i" aria-hidden="true"><use href="#i-trash"/></svg>「删除消息」，点击该按钮，显示二次确认的弹窗；
+        <div class="fig"><div class="dlg"><b>Delete Message</b><p>Are you sure you want to delete this message?</p><div><span>Cancel</span><span>Confirm</span></div></div></div></li>
+      <li>点击弹窗的「Cancel」按钮：弹窗关闭，停留在当前消息详情页，消息不删除；</li>
+      <li>点击弹窗的「Confirm」按钮：删除对应的消息，页面返回至上一页「Message Center」列表，并 Toast 提示
+        <div class="fig"><span class="t">Message deleted successfully</span></div>
+        <p class="r">Toast 提示在页面居中位置显示，停留 3s 后渐隐消失</p></li></ol></section>
+    <section data-n="5" data-v="detail"><h2><span class="no">5</span>消息标题</h2><ol><li>消息标题显示完整，若字符多则显示多行。</li></ol></section>
+    <section data-n="6" data-v="detail"><h2><span class="no">6</span>消息时间</h2><ol><li>时间显示规则：消息实际成功推送到用户消息中心的时间。</li></ol></section>
+    <section data-n="7" data-v="detail"><h2><span class="no">7</span>消息文本</h2><ol><li>文本内容，涉及到<span class="b">金额，积分，免费投注和免费旋转等字符（与用户利益相关）</span>需要较为强调显示。</li></ol></section>
+    <section data-n="8" data-v="empty"><h2><span class="no">8</span>异常状态-空数据</h2><ol>
+      <li>「Message Center」无消息数据状态下，导航栏「全部标记已读」图标置灰，点击无响应；</li>
+      <li>「Message Center」页面内容显示空数据插图和文字提示，如左图所示。</li></ol></section>
+    <section data-n="load" data-v="load"><h2>其他异常状态-页面加载</h2><p class="r">（加载动画共用 UI 设计系统）</p>
+      <div class="fig"><div class="load"><div class="spin"><span><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg></span></div>Loading...</div></div></section>
+  </article>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id),all=(q,r=document)=>[...r.querySelectorAll(q)];
+const icon=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+
+// ---------- 顶部页签 ----------
+const tabs=all('[role=tab]');
+const showTab=t=>tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on});
+tabs.forEach(t=>t.onclick=()=>showTab(t));
+
+// ---------- 演示数据（列表标题与时间来自设计图；除第一条外，正文为示例） ----------
+const DATA=[
+  {id:1,type:'Promotions',title:'X-BOMB X’MAS CASH BLAST',time:'2026-12-24 10:08:20',unread:true,text:'You have a <em>₱500</em> reward waiting in the X’MAS Event today. Claim it now!'},
+  {id:2,type:'System',title:'System 3.0 Update Notice',time:'2026-12-19 10:08:20',unread:true,text:'System 3.0 is now available. Please update to the latest version.'},
+  {id:3,type:'Personal',title:'VIP Level Upgrade Notification',time:'2026-12-18 10:08:20',unread:true,text:'Your VIP level has been upgraded. View your new benefits in My.'},
+  {id:4,type:'Personal',title:'Deposit Order Submission Failed',time:'2026-12-18 08:30:02',unread:false,text:'Your deposit order could not be submitted. Please try again.'},
+  {id:5,type:'Promotions',title:'Weekly Card Reward Received',time:'2026-12-24 10:08:20',unread:false,text:'Your weekly card reward has been credited to your account.'}
+];
+const TYPES=['All','Promotions','Personal','System'],ICON={Promotions:'gift',Personal:'bank',System:'gear'};
+let msgs,type,view,empty=false,cur=1,timer,wait;
+
+const list=$('list');
+const render=()=>{
+  const data=empty?[]:msgs,rows=data.filter(m=>type==='All'||m.type===type);
+  const unread=t=>data.some(m=>m.unread&&(t==='All'||m.type===t));
+  $('types').innerHTML=TYPES.map(t=>`<button data-t="${t}" aria-pressed="${t===type}">${t}${unread(t)?'<span class="dot"></span>':''}</button>`).join('');
+  list.innerHTML=rows.map(m=>`<li class="card" data-id="${m.id}">${m.unread?'<span class="dot"></span>':''}<div class="clip"><div class="acts"><button data-a="read" aria-label="标记已读">${icon('read')}</button><button data-a="del" aria-label="删除消息">${icon('trash')}</button></div><div class="front" role="button" tabindex="0"><span class="tp ${m.type}">${icon(ICON[m.type])}</span><div><b>${m.title}</b><small>${m.time}</small></div></div></div></li>`).join('')+'<li class="end">No More</li>';
+  list.hidden=!rows.length;$('none').hidden=!!rows.length;
+  $('all').setAttribute('aria-disabled',!data.length);
+  $('mail').querySelector('.dot').hidden=!msgs.some(m=>m.unread);
+};
+
+// ---------- 界面切换 ----------
+const go=v=>{
+  clearTimeout(wait);
+  if(v!=='detail'&&v!=='load'&&empty!==(v==='empty')){empty=v==='empty';render()}
+  if(v==='detail'){
+    const m=msgs.find(m=>m.id===cur)||msgs[0]||DATA[0];cur=m.id;
+    $('msg').innerHTML=`<h3>${m.title}</h3><time>${m.time}</time><p>${m.text}</p>`;
+  }
+  view=v;$('ask').hidden=true;
+  const s=v==='empty'?'center':v;
+  all('.scr').forEach(x=>x.classList.toggle('show',x.dataset.s===s));
+  all('.pin').forEach(p=>p.hidden=p.dataset.on!==v);
+  all('[data-v]',document.querySelector('.views')).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  $('toast').classList.remove('show','fade');
+};
+const closeAll=keep=>all('.card.open').forEach(c=>c!==keep&&c.classList.remove('open','ask'));
+const read=id=>{const m=msgs.find(m=>m.id===id);if(m)m.unread=false};
+const openMsg=id=>{const y=list.scrollTop;read(id);cur=id;render();list.scrollTop=y;go('detail')};
+
+const toast=t=>{
+  const el=$('toast');el.textContent=t;el.classList.add('show','fade');clearTimeout(timer);
+  timer=setTimeout(()=>el.classList.remove('show'),3000);
+};
+$('mail').onclick=()=>{go('load');wait=setTimeout(()=>go('center'),900)};
+$('toHome').onclick=()=>go('home');
+$('toList').onclick=()=>go('center');
+$('types').onclick=e=>{const b=e.target.closest('button');if(b){type=b.dataset.t;render();list.scrollTop=0}};
+$('all').onclick=()=>{
+  if($('all').getAttribute('aria-disabled')==='true')return;
+  msgs.forEach(m=>m.unread=false);render();
+  toast('Successfully marked all as read');
+};
+// 详情页删除：先弹窗二次确认；确定后删掉当前消息，返回列表并提示
+$('del').onclick=()=>{$('ask').hidden=false;$('no').focus({preventScroll:true})};
+$('no').onclick=()=>{$('ask').hidden=true;$('del').focus({preventScroll:true})};
+$('ask').onkeydown=e=>{
+  if(e.key==='Escape')$('no').click();
+  if(e.key==='Tab'){e.preventDefault();$(document.activeElement===$('no')?'yes':'no').focus()}
+};
+$('yes').onclick=()=>{
+  const y=list.scrollTop;
+  msgs=msgs.filter(m=>m.id!==cur);render();list.scrollTop=y;
+  go('center');toast('Message deleted successfully');
+};
+
+// ---------- 卡片：左滑、右滑收起、标记已读、二次确认删除 ----------
+let d=null,moved=false;
+list.addEventListener('pointerdown',e=>{
+  moved=false;
+  const f=e.target.closest('.front');if(!f)return;
+  const c=f.closest('.card');
+  d={f,c,x:e.clientX,y:e.clientY,base:c.classList.contains('open')?-134:0,dx:0};
+});
+addEventListener('pointermove',e=>{
+  if(!d)return;
+  const s=d.f.getBoundingClientRect().width/d.f.offsetWidth||1,dx=(e.clientX-d.x)/s;
+  if(!moved){
+    if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(e.clientY-d.y)/s)return;
+    moved=true;closeAll(d.c);d.c.classList.add('drag');d.f.style.transition='none';
+  }
+  d.dx=dx;d.f.style.transform=`translateX(${Math.max(-134,Math.min(0,d.base+dx))}px)`;
+});
+const drop=()=>{
+  if(!d)return;
+  const {f,c,dx,base}=d;d=null;
+  if(!moved)return;
+  f.style.transition=f.style.transform='';c.classList.remove('drag');
+  const on=base?dx<30:dx<-40;
+  c.classList.toggle('open',on);if(!on)c.classList.remove('ask');
+};
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+list.onclick=e=>{
+  if(moved){moved=false;return}
+  const c=e.target.closest('.card'),a=e.target.closest('[data-a]');
+  if(!c||c.classList.contains('gone'))return;
+  const id=+c.dataset.id;
+  if(!a){if(all('.card.open').length)closeAll();else openMsg(id);return}
+  if(a.dataset.a==='read'){
+    read(id);c.classList.remove('open');
+    setTimeout(()=>{const y=list.scrollTop;render();list.scrollTop=y},230);
+  }else if(!c.classList.contains('ask'))c.classList.add('ask');
+  else{
+    c.classList.add('gone');
+    setTimeout(()=>{msgs=msgs.filter(m=>m.id!==id);const y=list.scrollTop;render();list.scrollTop=y},560);
+  }
+};
+list.onkeydown=e=>{
+  const c=e.target.closest('.card');if(!c||!e.target.matches('.front'))return;
+  if(e.key==='Enter')openMsg(+c.dataset.id);
+  if(e.key==='ArrowLeft'){closeAll(c);c.classList.add('open')}
+  if(e.key==='ArrowRight')c.classList.remove('open','ask');
+};
+document.addEventListener('click',e=>{if(!e.target.closest('.list .card'))closeAll()});
+
+// ---------- 左侧编号与右侧说明联动 ----------
+const doc=document.querySelector('.doc'),secs=all('section',doc);
+let now='',lock=0;
+const mark=(n,sw)=>{
+  if(n===now)return;now=n;
+  const sec=secs.find(s=>s.dataset.n===n);
+  secs.forEach(s=>s.classList.toggle('on',s===sec));
+  all('.pin').forEach(b=>b.classList.toggle('on',b.dataset.to===n));
+  if(sw&&view!==sec.dataset.v)go(sec.dataset.v);
+};
+const jump=n=>{
+  const s=secs.find(s=>s.dataset.n===n);
+  mark(n);clearTimeout(lock);lock=setTimeout(()=>lock=0,900);
+  doc.scrollTo({top:s.offsetTop,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+};
+for(const ev of['wheel','touchstart','keydown','pointerdown'])doc.addEventListener(ev,()=>{clearTimeout(lock);lock=0},{passive:true});
+doc.onscroll=()=>{if(!lock)mark((secs.filter(s=>s.offsetTop<=doc.scrollTop+90).pop()||secs[0]).dataset.n,true)};
+all('.pin').forEach(b=>{b.setAttribute('aria-label','查看说明 '+b.dataset.to);b.onclick=()=>jump(b.dataset.to)});
+document.querySelector('.views').onclick=e=>{
+  const v=e.target.dataset.v;if(!v)return;
+  go(v);const s=secs.find(s=>s.dataset.v===v);if(s)jump(s.dataset.n);
+};
+
+// ---------- 初始化与缩放 ----------
+const reset=()=>{msgs=DATA.map(m=>({...m}));type='All';cur=1;empty=false;render();list.scrollTop=0;go('center')};
+$('reset').onclick=()=>{reset();jump('1')};
+const fit=new ResizeObserver(([{contentRect:r}])=>r.width&&document.querySelector('.frame').style.setProperty('--s',Math.max(.2,Math.min((r.width-84)/375,(r.height-28)/812,1))));
+fit.observe(document.querySelector('.fit'));
+reset();mark('1');
+}
+</script>
+</body>
+</html>
